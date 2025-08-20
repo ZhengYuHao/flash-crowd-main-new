@@ -1,0 +1,12 @@
+[agent.letter]
+name = '打招呼'
+version = '0.0.1'
+description = '对用户打招呼的内容进行回复的 '
+author = 'peixian shang'
+
+[llm]
+model = "qwen2.5-32b"
+
+[prompt.answer]
+path = 'prompt2.txt'
+

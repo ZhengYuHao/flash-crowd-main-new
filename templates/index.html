@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flash Crowd - AI 智能助手</title>
+    <link href="/static/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --primary-light: #6366f1;
+            --primary-dark: #3730a3;
+            --secondary-color: #06b6d4;
+            --accent-color: #f59e0b;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --error-color: #ef4444;
+            --chat-bg: #f8fafc;
+            --sidebar-bg: #ffffff;
+            --user-bubble: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            --assistant-bubble: #ffffff;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --text-muted: #9ca3af;
+            --border-color: #e5e7eb;
+            --border-light: #f3f4f6;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            --radius-sm: 6px;
+            --radius: 8px;
+            --radius-lg: 12px;
+            --radius-xl: 16px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #f0f2f5;
+            display: flex;
+            min-height: 100vh;
+            color: var(--text-primary);
+        }
+
+        .sidebar {
+            width: 320px;
+            background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            border-right: 1px solid var(--border-color);
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            box-shadow: var(--shadow-lg);
+            position: relative;
+            overflow-y: auto;
+        }
+
+        .sidebar::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--user-bubble);
+        }
+
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background-color: var(--chat-bg);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 0;
+            padding: 20px 0;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            background: var(--user-bubble);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .header h1 i {
+            background: var(--user-bubble);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            font-weight: 400;
+        }
+
+        .chat-card {
+            background: white;
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            margin: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .agent-selector {
+            background: white;
+            padding: 20px;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s ease;
+        }
+
+        .agent-selector:hover {
+            box-shadow: var(--shadow);
+        }
+
+        .agent-selector label {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.875rem;
+        }
+
+        .agent-selector label i {
+            color: var(--primary-color);
+        }
+
+        .agent-select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius);
+            background: white;
+            font-size: 0.875rem;
+            transition: all 0.3s ease;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .agent-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .agent-select:hover {
+            border-color: var(--primary-light);
+        }
+
+        .dynamic-fields {
+            background: white;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .dynamic-fields:hover {
+            box-shadow: var(--shadow);
+        }
+
+        .fields-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-light) 100%);
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .fields-header label {
+            font-weight: 600;
+            color: white;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.875rem;
+        }
+
+        .fields-container {
+            padding: 20px;
+            height: calc(100vh - 400px);
+            overflow-y: auto;
+        }
+
+        .field-group {
+            margin-bottom: 20px;
+            padding: 16px;
+            background: var(--chat-bg);
+            border-radius: var(--radius);
+            border: 1px solid var(--border-light);
+            transition: all 0.3s ease;
+        }
+
+        .field-group:hover {
+            border-color: var(--border-color);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .field-label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .field-description {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+            line-height: 1.4;
+            padding: 8px 12px;
+            background: white;
+            border-radius: var(--radius-sm);
+            border-left: 3px solid var(--primary-color);
+        }
+
+        .field-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius);
+            background: white;
+            font-size: 0.875rem;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .field-input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .field-input:hover {
+            border-color: var(--primary-light);
+        }
+
+        .field-input.optional {
+            border-style: dashed;
+            border-color: var(--text-muted);
+        }
+
+        .field-input.optional:focus {
+            border-style: solid;
+            border-color: var(--primary-color);
+        }
+
+        .field-required {
+            color: var(--error-color);
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .messages-container {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+            background: linear-gradient(180deg, #ffffff 0%, var(--chat-bg) 100%);
+            min-height: calc(100vh - 200px);
+            position: relative;
+        }
+
+        .messages-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .messages-container::-webkit-scrollbar-track {
+            background: var(--border-light);
+            border-radius: 3px;
+        }
+
+        .messages-container::-webkit-scrollbar-thumb {
+            background: var(--text-muted);
+            border-radius: 3px;
+        }
+
+        .messages-container::-webkit-scrollbar-thumb:hover {
+            background: var(--text-secondary);
+        }
+
+        .message {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: flex-start;
+            animation: fadeInUp 0.3s ease;
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message-bubble {
+            max-width: 75%;
+            padding: 16px 20px;
+            border-radius: var(--radius-xl);
+            font-size: 0.875rem;
+            line-height: 1.6;
+            position: relative;
+            word-wrap: break-word;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+        }
+
+        .message-bubble:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .message.user .message-bubble {
+            background: var(--user-bubble);
+            color: white;
+            border-bottom-right-radius: var(--radius-sm);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+        }
+
+        .message.assistant .message-bubble {
+            background: var(--assistant-bubble);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-bottom-left-radius: var(--radius-sm);
+            box-shadow: var(--shadow);
+        }
+
+        .message-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            margin: 0 12px;
+            flex-shrink: 0;
+        }
+
+        .message.user .message-avatar {
+            background: var(--user-bubble);
+            color: white;
+            order: 2;
+        }
+
+        .message.assistant .message-avatar {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .input-section {
+            padding: 24px;
+            background: linear-gradient(180deg, white 0%, var(--chat-bg) 100%);
+            border-top: 1px solid var(--border-color);
+            backdrop-filter: blur(10px);
+        }
+
+        .input-form {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            background: white;
+            padding: 8px;
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-color);
+        }
+
+        .message-input {
+            flex: 1;
+            padding: 16px 20px;
+            border: none;
+            border-radius: var(--radius-lg);
+            font-size: 0.875rem;
+            outline: none;
+            transition: all 0.3s ease;
+            background: transparent;
+            color: var(--text-primary);
+        }
+
+        .message-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .message-input:focus {
+            background: var(--chat-bg);
+        }
+
+        .send-button {
+            width: 48px;
+            height: 48px;
+            border: none;
+            border-radius: 50%;
+            background: var(--user-bubble);
+            color: white;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .send-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,0.2) 50%, transparent 70%);
+            transform: translateX(-100%);
+            transition: transform 0.6s;
+        }
+
+        .send-button:hover::before {
+            transform: translateX(100%);
+        }
+
+        .send-button:hover {
+            transform: translateY(-2px) scale(1.05);
+            box-shadow: 0 6px 20px rgba(79, 70, 229, 0.4);
+        }
+
+        .send-button:active {
+            transform: translateY(0) scale(0.95);
+        }
+
+        .typing-indicator {
+            display: none;
+            padding: 16px 20px;
+            background: var(--assistant-bubble);
+            border-radius: 20px;
+            border-bottom-left-radius: 8px;
+            max-width: 70%;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--text-secondary);
+            animation: typing 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0.8); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: var(--text-secondary);
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 24px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            opacity: 0.8;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 12px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .empty-state p {
+            font-size: 1rem;
+            opacity: 0.7;
+            max-width: 300px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 280px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+                height: auto;
+            }
+
+            .chat-container {
+                height: calc(100vh - 250px); /* Adjust based on sidebar height */
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="header">
+            <h1><i class="fas fa-robot"></i> Flash Crowd</h1>
+        </div>
+        <div class="agent-selector">
+            <label for="agentSelect">
+                <i class="fas fa-user-robot"></i> 选择智能体
+            </label>
+            <select class="agent-select" id="agentSelect" onchange="loadAgentFields()">
+                {% for agent in agents %}
+                <option value="{{ agent.name }}">{{ agent.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- 动态字段容器 -->
+        <div class="dynamic-fields" id="dynamicFields" style="display: none;">
+            <div class="fields-header">
+                <label><i class="fas fa-cog"></i> 智能体参数</label>
+            </div>
+            <div class="fields-container" id="fieldsContainer">
+                <!-- 动态字段将在这里生成 -->
+            </div>
+        </div>
+    </div>
+
+    <div class="chat-container">
+        <div class="chat-card">
+
+
+            <div class="messages-container" id="messagesContainer">
+                <div class="empty-state" id="emptyState">
+                    <i class="fas fa-comments"></i>
+                    <h3>开始对话</h3>
+                    <p>选择一个智能体并发送消息开始对话</p>
+                </div>
+            </div>
+
+            <div class="input-section">
+                <form class="input-form" onsubmit="sendMessage(event)">
+                    <input 
+                        type="text" 
+                        id="messageText" 
+                        class="message-input" 
+                        placeholder="输入您的消息..." 
+                        autocomplete="off"
+                    />
+                    <button type="submit" class="send-button">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let chatHistory = [];
+        let currentAgent = 'answer_agent';
+        let isLoading = false;
+        let agentFields = {};
+
+        // 加载智能体字段
+        async function loadAgentFields() {
+            const agentSelect = document.getElementById('agentSelect');
+            const selectedAgent = agentSelect.value;
+            const dynamicFields = document.getElementById('dynamicFields');
+            const fieldsContainer = document.getElementById('fieldsContainer');
+            
+            currentAgent = selectedAgent;
+            
+            try {
+                const response = await fetch(`/agents/${selectedAgent}/input_fields`);
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.status === 'success') {
+                        const fields = data.fields;
+                        agentFields = fields;
+                    
+                    // 清空现有字段
+                    fieldsContainer.innerHTML = '';
+                    
+                    // 检查是否有自定义字段（除了 messages 和 agent）
+                    const customFields = Object.keys(fields).filter(key => 
+                        key !== 'messages' && key !== 'agent'
+                    );
+                    
+                    if (customFields.length > 0) {
+                        // 显示动态字段容器
+                        dynamicFields.style.display = 'block';
+                        
+                        // 生成字段
+                        customFields.forEach(fieldName => {
+                            const field = fields[fieldName];
+                            const fieldGroup = document.createElement('div');
+                            fieldGroup.className = 'field-group';
+                            
+                            let inputHtml = '';
+                            const fieldId = `field_${fieldName}`;
+                            
+                            // 根据字段类型生成不同的输入控件
+                            if (field.type === 'boolean') {
+                                inputHtml = `
+                                    <input type="checkbox" id="${fieldId}" class="field-input" 
+                                           ${field.default ? 'checked' : ''}>
+                                `;
+                            } else if (field.type === 'integer' || field.type === 'number') {
+                                inputHtml = `
+                                    <input type="number" id="${fieldId}" class="field-input ${field.required ? '' : 'optional'}" 
+                                           placeholder="${field.description || ''}" 
+                                           value="${field.default || ''}"
+                                           ${field.required ? 'required' : ''}>
+                                `;
+                            } else {
+                                inputHtml = `
+                                    <input type="text" id="${fieldId}" class="field-input ${field.required ? '' : 'optional'}" 
+                                           placeholder="${field.description || ''}" 
+                                           value="${field.default || ''}"
+                                           ${field.required ? 'required' : ''}>
+                                `;
+                            }
+                            
+                            fieldGroup.innerHTML = `
+                                <label class="field-label" for="${fieldId}">
+                                    ${fieldName}
+                                    ${field.required ? '<span class="field-required">*</span>' : ''}
+                                </label>
+<!--                                ${field.description ? `<div class="field-description">${field.description}</div>` : ''}-->
+                                ${inputHtml}
+                            `;
+                            
+                            fieldsContainer.appendChild(fieldGroup);
+                        });
+                        } else {
+                            // 隐藏动态字段容器
+                            dynamicFields.style.display = 'none';
+                        }
+                    } else {
+                        console.error('Failed to load agent fields:', data.message);
+                        dynamicFields.style.display = 'none';
+                    }
+                } else {
+                    console.error('Failed to load agent fields');
+                    dynamicFields.style.display = 'none';
+                }
+            } catch (error) {
+                console.error('Error loading agent fields:', error);
+                dynamicFields.style.display = 'none';
+            }
+        }
+
+        // 收集动态字段值
+        function collectFieldValues() {
+            const values = {};
+            const customFields = Object.keys(agentFields).filter(key => 
+                key !== 'messages' && key !== 'agent'
+            );
+            
+            customFields.forEach(fieldName => {
+                const field = agentFields[fieldName];
+                const fieldElement = document.getElementById(`field_${fieldName}`);
+                
+                if (fieldElement) {
+                    if (field.type === 'boolean') {
+                        values[fieldName] = fieldElement.checked;
+                    } else if (field.type === 'integer') {
+                        const value = fieldElement.value;
+                        values[fieldName] = value ? parseInt(value) : (field.default || null);
+                    } else if (field.type === 'number') {
+                        const value = fieldElement.value;
+                        values[fieldName] = value ? parseFloat(value) : (field.default || null);
+                    } else {
+                        values[fieldName] = fieldElement.value || field.default || null;
+                    }
+                }
+            });
+            
+            return values;
+        }
+
+        function showTypingIndicator() {
+            const container = document.getElementById('messagesContainer');
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message assistant';
+            typingDiv.id = 'typingIndicator';
+            typingDiv.innerHTML = `
+                <div class="message-avatar">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="typing-indicator" style="display: block;">
+                    <div class="typing-dots">
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                        <div class="typing-dot"></div>
+                    </div>
+                </div>
+            `;
+            container.appendChild(typingDiv);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function hideTypingIndicator() {
+            const typingIndicator = document.getElementById('typingIndicator');
+            if (typingIndicator) {
+                typingIndicator.remove();
+            }
+        }
+
+        function renderMessages() {
+            const container = document.getElementById('messagesContainer');
+            const emptyState = document.getElementById('emptyState');
+            
+            if (chatHistory.length === 0) {
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            
+            // 清除现有消息但保留正在输入的指示器
+            const existingMessages = container.querySelectorAll('.message:not(#typingIndicator)');
+            existingMessages.forEach(msg => msg.remove());
+            
+            chatHistory.forEach(msg => {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${msg.role}`;
+                
+                const avatarIcon = msg.role === 'user' ? 'fas fa-user' : 'fas fa-robot';
+                
+                messageDiv.innerHTML = `
+                    <div class="message-avatar">
+                        <i class="${avatarIcon}"></i>
+                    </div>
+                    <div class="message-bubble">
+                        ${msg.content}
+                    </div>
+                `;
+                
+                container.appendChild(messageDiv);
+            });
+            
+            container.scrollTop = container.scrollHeight;
+        }
+
+        async function sendMessage(event) {
+    event.preventDefault();
+    const input = document.getElementById("messageText");
+    const userMessage = input.value.trim();
+    if (!userMessage) return;
+
+    // 检查特殊指令
+    if (userMessage === "0001") {
+        chatHistory.push({ role: 'user', content: userMessage });
+        chatHistory.push({ role: 'assistant', content:
+        `‘Lydia麻麻育儿-三胎出生啦’ <br>
+        产品：美赞臣蓝臻 <br>
+        排竞前7后7（排所有奶制品）<br>
+        6月健康状态：<br>
+        是否接受测评（备注要求）：<br>
+        6月档期（尽量6.20之前）：<br>
+        6月是否涨价：<br>
+        6月价格：<br>
+        5月下单是否可以保6月执行：<br>
+        6月下单是否可保5月价格：<br>
+        可否授权-站内：<br>
+        宝宝实际年龄：<br>
+        目前所在地：<br>
+        可否授权-官方自媒体：<br>
+        可否授权-电商：<br>
+        可否授权-线下母婴店/超市等渠道分发：<br>
+        可否授权大客户素材进行转发/二次剪辑（大客户包含：贝贝熊、孩子王、爱婴室、爱婴岛、婴贝儿、小飞象）：<br>
+        是否接受免费授权一年：<br>
+        免费分发平台：<br>
+        是否接受自行撰写评论和稿件一同审核，发布笔记之后，自行维护10-20条评论：<br>
+        返点45%不含税：<br>` });
+
+
+
+        renderMessages();
+
+        // 不 return，继续后续逻辑
+    } else {
+        chatHistory.push({ role: 'user', content: userMessage });
+        renderMessages();
+    }
+    input.value = '';
+
+    showTypingIndicator();
+
+    const agentSelect = document.getElementById("agentSelect");
+    const selectedAgent = agentSelect.value;
+
+    try {
+        const fieldValues = collectFieldValues();
+        const requestData = {
+            messages: chatHistory,
+            agent: selectedAgent,
+            ...fieldValues
+        };
+
+        const response = await fetch('/chat', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(requestData),
+        });
+
+        const data = await response.json();
+        const content = data.content || data.error_message || "抱歉，出现了一些问题。";
+
+        hideTypingIndicator();
+
+        chatHistory.push({ role: 'assistant', content: content });
+        renderMessages();
+
+    } catch (error) {
+        hideTypingIndicator();
+        chatHistory.push({
+            role: 'assistant',
+            content: '抱歉，网络连接出现问题，请稍后重试。'
+        });
+        renderMessages();
+    }
+}
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            renderMessages();
+            
+            // 自动聚焦输入框
+            document.getElementById('messageText').focus();
+            
+            // 回车发送消息
+            document.getElementById('messageText').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage(e);
+                }
+            });
+            
+            // 初始化加载当前选中智能体的字段
+            loadAgentFields();
+        });
+    </script>
+</body>
+</html>

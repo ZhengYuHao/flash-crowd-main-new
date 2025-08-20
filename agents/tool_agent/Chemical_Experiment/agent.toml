@@ -1,0 +1,11 @@
+[agent.Chemical_Experiment]
+name = '初步需求判断'
+version = '0.0.1'
+description = '初步需求判断'
+author = 'peixian shang'
+
+[llm]
+model = 'qwen2.5-32b'
+[prompt.answer]
+path = 'prompt1.txt'
+
