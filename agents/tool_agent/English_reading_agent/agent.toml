@@ -1,0 +1,11 @@
+[agent.English_reading_agent]
+name = '灵阅辅读智能体'
+version = '0.0.1'
+description = '辅导学生的英语阅读'
+author = 'vvinnie'
+
+[llm]
+model = 'qwen2.5-32b'
+
+[prompt.judge_time]
+path = 'English_reading.txt'
